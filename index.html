@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Lógica Booleana</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .circuit-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2em;
+            opacity: 0.3;
+        }
+
+        .content {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 1100px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 25px;
+            background: #e9ecef;
+            border-radius: 12px;
+            padding: 5px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #6c757d;
+        }
+
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .gates-section {
+            margin-bottom: 25px;
+        }
+
+        .gates-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .gates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .gate-btn {
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #3498db;
+        }
+
+        .gate-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .expression-input {
+            margin-bottom: 25px;
+        }
+
+        .expression-input h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn {
+            padding: 18px 30px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .visualization-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .circuit-display {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            min-height: 200px;
+            border: 2px dashed #bdc3c7;
+        }
+
+        .truth-table-section {
+            margin-bottom: 25px;
+        }
+
+        .truth-table-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        tr:hover {
+            background: #e8f4f8;
+        }
+
+        .result-true {
+            background: #d4edda;
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .result-false {
+            background: #f8d7da;
+            color: #721c24;
+            font-weight: bold;
+        }
+
+        .gates-info {
+            background: #34495e;
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .gates-info h3 {
+            color: #3498db;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .gates-grid-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .gate-info {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .gate-symbol {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #3498db;
+        }
+
+        .gate-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .gate-desc {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .examples-section {
+            margin-top: 25px;
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .example-item {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-align: center;
+        }
+
+        .example-item:hover {
+            background: #d5dbdb;
+        }
+
+        .example-expression {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .example-desc {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .circuit-element {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px 15px;
+            background: #3498db;
+            color: white;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .circuit-connection {
+            display: inline-block;
+            margin: 0 5px;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .gates-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .gates-grid-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .logic-gate {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 12px;
+            background: #3498db;
+            color: white;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .input-variable {
+            background: #27ae60;
+        }
+
+        .output-result {
+            background: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="circuit-icon">🔌</div>
+            <h1>🔌 Simulador de Lógica Booleana</h1>
+            <p>Explore portas lógicas, tabelas verdade e expressões booleanas</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('gates')">Portas Lógicas</button>
+                    <button class="tab" onclick="switchTab('expression')">Expressão Booleana</button>
+                </div>
+
+                <div id="gatesTab" class="tab-content">
+                    <div class="gates-section">
+                        <h3>🎛️ Portas Lógicas Disponíveis</h3>
+                        <div class="gates-grid">
+                            <button class="gate-btn" onclick="addGate('AND')">AND</button>
+                            <button class="gate-btn" onclick="addGate('OR')">OR</button>
+                            <button class="gate-btn" onclick="addGate('NOT')">NOT</button>
+                            <button class="gate-btn" onclick="addGate('NAND')">NAND</button>
+                            <button class="gate-btn" onclick="addGate('NOR')">NOR</button>
+                            <button class="gate-btn" onclick="addGate('XOR')">XOR</button>
+                            <button class="gate-btn" onclick="addGate('XNOR')">XNOR</button>
+                        </div>
+                    </div>
+
+                    <div class="variables-section">
+                        <h3>🔤 Variáveis de Entrada</h3>
+                        <div class="gates-grid">
+                            <button class="gate-btn input-variable" onclick="addVariable('A')">A</button>
+                            <button class="gate-btn input-variable" onclick="addVariable('B')">B</button>
+                            <button class="gate-btn input-variable" onclick="addVariable('C')">C</button>
+                        </div>
+                    </div>
+
+                    <div class="current-circuit">
+                        <h3>🔧 Circuito Atual</h3>
+                        <div id="circuitBuilder" class="circuit-display">
+                            <div style="text-align: center; color: #7f8c8d; padding: 40px;">
+                                Clique nas portas lógicas e variáveis para construir seu circuito
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="evaluateCircuit()">Calcular Tabela Verdade</button>
+                    <button class="btn btn-warning" onclick="clearCircuit()">🗑️ Limpar Circuito</button>
+                </div>
+
+                <div id="expressionTab" class="tab-content" style="display: none;">
+                    <div class="expression-input">
+                        <h3>📝 Expressão Booleana</h3>
+                        <input type="text" id="booleanExpression" placeholder="Ex: (A AND B) OR (NOT C)" value="(A AND B) OR (NOT C)">
+                        <select id="expressionSyntax">
+                            <option value="english">Inglês (AND, OR, NOT)</option>
+                            <option value="symbols">Símbolos (&&, ||, !)</option>
+                            <option value="math">Matemático (∧, ∨, ¬)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="evaluateExpression()">Calcular Tabela Verdade</button>
+                    <button class="btn btn-success" onclick="generateRandomExpression()">🎲 Expressão Aleatória</button>
+
+                    <div class="examples-section">
+                        <h3>📚 Exemplos Práticos</h3>
+                        <div class="examples-grid">
+                            <div class="example-item" onclick="setExample('A AND B')">
+                                <div class="example-expression">A AND B</div>
+                                <div class="example-desc">AND Básico</div>
+                            </div>
+                            <div class="example-item" onclick="setExample('(A OR B) AND NOT C')">
+                                <div class="example-expression">(A OR B) AND NOT C</div>
+                                <div class="example-desc">Combinação OR e NOT</div>
+                            </div>
+                            <div class="example-item" onclick="setExample('A XOR B')">
+                                <div class="example-expression">A XOR B</div>
+                                <div class="example-desc">OU Exclusivo</div>
+                            </div>
+                            <div class="example-item" onclick="setExample('NOT (A AND B)')">
+                                <div class="example-expression">NOT (A AND B)</div>
+                                <div class="example-desc">Porta NAND</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visualization-section">
+                <div class="circuit-display">
+                    <h3 style="color: #2c3e50; margin-bottom: 15px;">🔍 Visualização do Circuito</h3>
+                    <div id="circuitVisualization">
+                        <div style="text-align: center; color: #7f8c8d; padding: 40px;">
+                            O circuito aparecerá aqui após o cálculo
+                        </div>
+                    </div>
+                </div>
+
+                <div class="truth-table-section">
+                    <h3>📊 Tabela Verdade</h3>
+                    <div class="table-container">
+                        <table id="truthTable">
+                            <thead>
+                                <tr>
+                                    <th>A</th>
+                                    <th>B</th>
+                                    <th>C</th>
+                                    <th>Resultado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="truthTableBody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: #7f8c8d; padding: 40px;">
+                                        A tabela verdade aparecerá aqui
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="gates-info">
+                    <h3>ℹ️ Portas Lógicas - Tabelas Verdade</h3>
+                    <div class="gates-grid-info">
+                        <div class="gate-info">
+                            <div class="gate-symbol">AND</div>
+                            <div class="gate-name">E Lógico</div>
+                            <div class="gate-desc">A · B</div>
+                            <div class="gate-desc">Saída 1 apenas se ambas entradas forem 1</div>
+                        </div>
+                        <div class="gate-info">
+                            <div class="gate-symbol">OR</div>
+                            <div class="gate-name">OU Lógico</div>
+                            <div class="gate-desc">A + B</div>
+                            <div class="gate-desc">Saída 1 se pelo menos uma entrada for 1</div>
+                        </div>
+                        <div class="gate-info">
+                            <div class="gate-symbol">NOT</div>
+                            <div class="gate-name">NÃO Lógico</div>
+                            <div class="gate-desc">¬A</div>
+                            <div class="gate-desc">Inverte o valor da entrada</div>
+                        </div>
+                        <div class="gate-info">
+                            <div class="gate-symbol">XOR</div>
+                            <div class="gate-name">OU Exclusivo</div>
+                            <div class="gate-desc">A ⊕ B</div>
+                            <div class="gate-desc">Saída 1 se as entradas forem diferentes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification">Cálculo realizado com sucesso!</div>
+
+    <script>
+        // Elementos DOM
+        let currentTab = 'gates';
+        let currentCircuit = [];
+        const circuitBuilder = document.getElementById('circuitBuilder');
+        const circuitVisualization = document.getElementById('circuitVisualization');
+        const truthTableBody = document.getElementById('truthTableBody');
+        const booleanExpression = document.getElementById('booleanExpression');
+        const expressionSyntax = document.getElementById('expressionSyntax');
+        const notification = document.getElementById('notification');
+
+        // Alternar entre abas
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Atualizar UI das abas
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Mostrar/ocultar conteúdo das abas
+            document.getElementById('gatesTab').style.display = tab === 'gates' ? 'block' : 'none';
+            document.getElementById('expressionTab').style.display = tab === 'expression' ? 'block' : 'none';
+        }
+
+        // Adicionar porta lógica ao circuito
+        function addGate(gateType) {
+            currentCircuit.push({ type: 'gate', value: gateType });
+            updateCircuitBuilder();
+        }
+
+        // Adicionar variável ao circuito
+        function addVariable(variable) {
+            currentCircuit.push({ type: 'variable', value: variable });
+            updateCircuitBuilder();
+        }
+
+        // Atualizar construtor de circuito
+        function updateCircuitBuilder() {
+            circuitBuilder.innerHTML = '';
+            
+            if (currentCircuit.length === 0) {
+                circuitBuilder.innerHTML = '<div style="text-align: center; color: #7f8c8d; padding: 40px;">Clique nas portas lógicas e variáveis para construir seu circuito</div>';
+                return;
+            }
+
+            currentCircuit.forEach((element, index) => {
+                const elementDiv = document.createElement('div');
+                elementDiv.className = `circuit-element ${element.type === 'variable' ? 'input-variable' : ''}`;
+                elementDiv.textContent = element.value;
+                elementDiv.style.cursor = 'pointer';
+                elementDiv.onclick = () => removeCircuitElement(index);
+                circuitBuilder.appendChild(elementDiv);
+
+                // Adicionar conexão se não for o último elemento
+                if (index < currentCircuit.length - 1) {
+                    const connection = document.createElement('span');
+                    connection.className = 'circuit-connection';
+                    connection.textContent = '→';
+                    circuitBuilder.appendChild(connection);
+                }
+            });
+
+            circuitBuilder.classList.add('fade-in');
+            setTimeout(() => circuitBuilder.classList.remove('fade-in'), 500);
+        }
+
+        // Remover elemento do circuito
+        function removeCircuitElement(index) {
+            currentCircuit.splice(index, 1);
+            updateCircuitBuilder();
+        }
+
+        // Limpar circuito
+        function clearCircuit() {
+            currentCircuit = [];
+            updateCircuitBuilder();
+            circuitVisualization.innerHTML = '<div style="text-align: center; color: #7f8c8d; padding: 40px;">O circuito aparecerá aqui após o cálculo</div>';
+            truthTableBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #7f8c8d; padding: 40px;">A tabela verdade aparecerá aqui</td></tr>';
+        }
+
+        // Avaliar circuito
+        function evaluateCircuit() {
+            if (currentCircuit.length === 0) {
+                showNotification('Construa um circuito primeiro!', 'error');
+                return;
+            }
+
+            // Converter circuito para expressão booleana
+            let expression = '';
+            currentCircuit.forEach(element => {
+                if (element.type === 'variable') {
+                    expression += element.value + ' ';
+                } else {
+                    expression += element.value + ' ';
+                }
+            });
+
+            evaluateBooleanExpression(expression.trim());
+        }
+
+        // Avaliar expressão booleana
+        function evaluateExpression() {
+            const expression = booleanExpression.value.trim();
+            if (!expression) {
+                showNotification('Digite uma expressão booleana!', 'error');
+                return;
+            }
+
+            evaluateBooleanExpression(expression);
+        }
+
+        // Avaliar expressão booleana (função principal)
+        function evaluateBooleanExpression(expression) {
+            try {
+                // Converter para sintaxe JavaScript
+                let jsExpression = convertToJavaScript(expression);
+                
+                // Extrair variáveis
+                const variables = extractVariables(expression);
+                
+                // Gerar tabela verdade
+                const truthTable = generateTruthTable(jsExpression, variables);
+                
+                // Exibir resultados
+                displayTruthTable(truthTable, variables);
+                displayCircuitVisualization(expression, variables);
+                
+                showNotification('Tabela verdade calculada com sucesso!');
+            } catch (error) {
+                showNotification('Erro na expressão: ' + error.message, 'error');
+            }
+        }
+
+        // Converter expressão para JavaScript
+        function convertToJavaScript(expression) {
+            // Converter para maiúsculas para padronizar
+            expression = expression.toUpperCase();
+            
+            // Substituir operadores
+            expression = expression.replace(/AND/gi, '&&');
+            expression = expression.replace(/OR/gi, '||');
+            expression = expression.replace(/NOT/gi, '!');
+            expression = expression.replace(/NAND/gi, '!(');
+            expression = expression.replace(/NOR/gi, '!(');
+            expression = expression.replace(/XOR/gi, '!=');
+            expression = expression.replace(/XNOR/gi, '==');
+            
+            // Tratamento especial para NAND e NOR
+            if (expression.includes('!(')) {
+                // Adicionar fechamento de parênteses para NAND/NOR
+                // Esta é uma simplificação - em um sistema real seria mais complexo
+                expression = expression.replace(/!\(([^)]+)\)/g, '!($1)');
+            }
+            
+            return expression;
+        }
+
+        // Extrair variáveis da expressão
+        function extractVariables(expression) {
+            const variables = new Set();
+            const matches = expression.match(/[A-Z]/gi);
+            
+            if (matches) {
+                matches.forEach(match => {
+                    if (match >= 'A' && match <= 'Z') {
+                        variables.add(match.toUpperCase());
+                    }
+                });
+            }
+            
+            return Array.from(variables).sort();
+        }
+
+        // Gerar tabela verdade
+        function generateTruthTable(expression, variables) {
+            const numVariables = variables.length;
+            const numRows = Math.pow(2, numVariables);
+            const truthTable = [];
+            
+            for (let i = 0; i < numRows; i++) {
+                const row = {};
+                
+                // Atribuir valores para cada variável
+                variables.forEach((variable, index) => {
+                    const bitValue = (i >> (numVariables - 1 - index)) & 1;
+                    row[variable] = Boolean(bitValue);
+                });
+                
+                // Avaliar expressão
+                try {
+                    const result = evaluateExpressionWithValues(expression, row);
+                    row.RESULT = result;
+                    truthTable.push(row);
+                } catch (error) {
+                    throw new Error('Erro ao avaliar expressão: ' + error.message);
+                }
+            }
+            
+            return truthTable;
+        }
+
+        // Avaliar expressão com valores específicos
+        function evaluateExpressionWithValues(expression, values) {
+            const vars = Object.keys(values);
+            const vals = vars.map(v => values[v]);
+            
+            // Criar função dinâmica
+            const func = new Function(...vars, `return ${expression};`);
+            return func(...vals);
+        }
+
+        // Exibir tabela verdade
+        function displayTruthTable(truthTable, variables) {
+            truthTableBody.innerHTML = '';
+            
+            if (truthTable.length === 0) {
+                truthTableBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #7f8c8d; padding: 40px;">Nenhum resultado</td></tr>';
+                return;
+            }
+            
+            // Atualizar cabeçalho da tabela
+            const tableHeader = document.querySelector('#truthTable thead tr');
+            tableHeader.innerHTML = '';
+            
+            variables.forEach(variable => {
+                const th = document.createElement('th');
+                th.textContent = variable;
+                tableHeader.appendChild(th);
+            });
+            
+            const resultTh = document.createElement('th');
+            resultTh.textContent = 'Resultado';
+            tableHeader.appendChild(resultTh);
+            
+            // Preencher tabela
+            truthTable.forEach(row => {
+                const tr = document.createElement('tr');
+                
+                variables.forEach(variable => {
+                    const td = document.createElement('td');
+                    td.textContent = row[variable] ? '1' : '0';
+                    tr.appendChild(td);
+                });
+                
+                const resultTd = document.createElement('td');
+                resultTd.textContent = row.RESULT ? '1' : '0';
+                resultTd.className = row.RESULT ? 'result-true' : 'result-false';
+                tr.appendChild(resultTd);
+                
+                truthTableBody.appendChild(tr);
+            });
+            
+            truthTableBody.classList.add('fade-in');
+            setTimeout(() => truthTableBody.classList.remove('fade-in'), 500);
+        }
+
+        // Exibir visualização do circuito
+        function displayCircuitVisualization(expression, variables) {
+            let visualization = '<div style="margin-bottom: 15px;"><strong>Expressão:</strong> ' + expression + '</div>';
+            visualization += '<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;">';
+            
+            // Simular um circuito simples
+            variables.forEach(variable => {
+                visualization += `<div class="logic-gate input-variable">${variable}</div>`;
+                visualization += '<div class="circuit-connection">→</div>';
+            });
+            
+            visualization += `<div class="logic-gate output-result">SAÍDA</div>`;
+            visualization += '</div>';
+            
+            circuitVisualization.innerHTML = visualization;
+            circuitVisualization.classList.add('fade-in');
+            setTimeout(() => circuitVisualization.classList.remove('fade-in'), 500);
+        }
+
+        // Gerar expressão aleatória
+        function generateRandomExpression() {
+            const variables = ['A', 'B', 'C'];
+            const gates = ['AND', 'OR', 'NOT', 'NAND', 'NOR', 'XOR'];
+            
+            const numGates = Math.floor(Math.random() * 3) + 1; // 1-3 portas
+            let expression = '';
+            let usedVariables = new Set();
+            
+            for (let i = 0; i < numGates; i++) {
+                if (i > 0 && Math.random() > 0.5) {
+                    expression += gates[Math.floor(Math.random() * gates.length)] + ' ';
+                }
+                
+                const varIndex = Math.floor(Math.random() * variables.length);
+                expression += variables[varIndex] + ' ';
+                usedVariables.add(variables[varIndex]);
+                
+                if (i < numGates - 1 && Math.random() > 0.7) {
+                    expression = '(' + expression.trim() + ') ';
+                }
+            }
+            
+            // Adicionar NOT aleatoriamente no início
+            if (Math.random() > 0.7) {
+                expression = 'NOT ' + expression;
+            }
+            
+            booleanExpression.value = expression.trim();
+            showNotification('Expressão aleatória gerada!');
+        }
+
+        // Definir exemplo
+        function setExample(expression) {
+            booleanExpression.value = expression;
+            evaluateExpression();
+        }
+
+        // Mostrar notificação
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.style.background = type === 'error' ? '#e74c3c' : '#27ae60';
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Inicializar
+        window.addEventListener('load', () => {
+            // Avaliar exemplo inicial
+            setTimeout(() => {
+                setExample('(A AND B) OR (NOT C)');
+            }, 1000);
+        });
+
+        // Permitir Enter para avaliar
+        booleanExpression.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                evaluateExpression();
+            }
+        });
+    </script>
+</body>
+</html>
